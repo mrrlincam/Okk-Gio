@@ -18,7 +18,9 @@ type DownloaderError = {
 };
 
 function normalizeTikTokUrl(value: string) {
-  const match = value.match(/https?:\/\/(?:www\.|m\.|vm\.|vt\.)?tiktok\.com\/[^\s"'<>]+/i);
+  const trimmed = value.trim();
+  const candidateInput = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  const match = candidateInput.match(/https?:\/\/(?:www\.|m\.|vm\.|vt\.)?tiktok\.com\/[^\s"'<>]+/i);
   if (!match) return '';
 
   try {

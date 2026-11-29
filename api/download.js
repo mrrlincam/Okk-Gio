@@ -26,7 +26,9 @@ function isTikTokHost(hostname) {
 
 function normalizeTikTokUrl(input) {
     if (typeof input !== "string") return "";
-    const match = input.match(
+    const trimmed = input.trim();
+    const candidateInput = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+    const match = candidateInput.match(
         /https?:\/\/(?:www\.|m\.|vm\.|vt\.)?tiktok\.com\/[^\s"'<>]+/i
     );
     if (!match) return "";
