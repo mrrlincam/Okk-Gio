@@ -6,6 +6,7 @@ const TIKTOK_HOST = "tiktok.com";
 const MEDIA_HOSTS = [
     "tiktok.com",
     "tiktokcdn.com",
+    "tiktokcdn-us.com",
     "tiktokv.com",
     "byteoversea.com",
     "ibytedtos.com",
