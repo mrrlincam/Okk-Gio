@@ -18,7 +18,9 @@ type DownloaderError = {
 };
 
 function normalizeTikTokUrl(value: string) {
-  const match = value.match(/https?:\/\/(?:www\.|m\.|vm\.|vt\.)?tiktok\.com\/[^\s"'<>]+/i);
+  const trimmed = value.trim();
+  const candidateInput = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  const match = candidateInput.match(/https?:\/\/(?:www\.|m\.|vm\.|vt\.)?tiktok\.com\/[^\s"'<>]+/i);
   if (!match) return '';
 
   try {
@@ -43,10 +45,6 @@ function normalizeTikTokUrl(value: string) {
 }
 
 function getFileDownloadUrl(sourceUrl: string, quality: '2k' | 'standard', format: 'mp4' | 'mp3' = 'mp4') {
-  if (format === 'mp4' && quality === '2k') {
-    return `/api/yt-dlp?${new URLSearchParams({ url: sourceUrl }).toString()}`;
-  }
-
   const params = new URLSearchParams({ url: sourceUrl, quality, format });
   return `/api/download?${params.toString()}`;
 }
@@ -64,7 +62,7 @@ function getAuthorHandle(author: TikTokDownloadResult['author']) {
 
 export default function Home() {
   const [url, setUrl] = useState('');
-  const [quality, setQuality] = useState<'hd' | '2k' | '4k' | 'standard'>('hd');
+  const [quality, setQuality] = useState<'source' | 'standard'>('source');
   const [fieldError, setFieldError] = useState('');
   const [requestError, setRequestError] = useState('');
   const [result, setResult] = useState<TikTokDownloadResult | null>(null);
@@ -208,9 +206,7 @@ export default function Home() {
               <span className="quality-label" id="video-quality-label">គុណភាពវីដេអូ MP4</span>
               <div className="quality-options" role="radiogroup" aria-labelledby="video-quality-label" data-testid="quality-options">
                 {([
-                  { value: 'hd', label: 'HD / 1280p' },
-                  { value: '2k', label: '2K' },
-                  { value: '4k', label: '4K' },
+                  { value: 'source', label: 'ខ្ពស់បំផុតពីប្រភព' },
                   { value: 'standard', label: 'ស្តង់ដារ' },
                 ] as const).map((option) => (
                   <label className={`quality-option${quality === option.value ? ' is-selected' : ''}`} key={option.value}>
@@ -227,7 +223,7 @@ export default function Home() {
                   </label>
                 ))}
               </div>
-              <p className="quality-note" id="quality-note">ជ្រើស HD/1280p, 2K ឬ 4K។ គុណភាពទាញយកពិតអាស្រ័យលើប្រភព ហើយអាចទាបជាងកម្រិតដែលបានជ្រើស។ កម្មវិធីមិនបង្កើន resolution ទេ។</p>
+              <p className="quality-note" id="quality-note">ជ្រើសគុណភាពខ្ពស់បំផុតដែលវីដេអូប្រភពផ្តល់ ឬគុណភាពស្តង់ដារ។ វីដេអូមិនត្រូវបានបង្កើន resolution ទេ ហើយលទ្ធផលអាស្រ័យលើគុណភាពដើមនៅលើ TikTok។</p>
             </div>
             <button className="submit-button" type="submit" disabled={downloadVideo.isPending} data-testid="button-get-video">
               {downloadVideo.isPending ? (
@@ -281,14 +277,11 @@ export default function Home() {
               <div className="result-actions">
                 {result.play ? (
                   <>
-                    <a className="action-link" href={getFileDownloadUrl(result.sourceUrl, 'standard')} download="zhea-gio-tiktok-1.mp4" data-testid="link-download-mp4-1">
-                      <ArrowDownToLine size={15} /> Download MP4 [1]
+                    <a className="action-link" href={getFileDownloadUrl(result.sourceUrl, 'standard')} download="zhea-gio-tiktok-standard.mp4" data-testid="link-download-mp4-standard">
+                      <ArrowDownToLine size={15} /> MP4 · ស្តង់ដារ
                     </a>
-                    <a className="action-link" href={getFileDownloadUrl(result.sourceUrl, '2k')} download="zhea-gio-tiktok-2.mp4" data-testid="link-download-mp4-2">
-                      <ArrowDownToLine size={15} /> Download MP4 [2]
-                    </a>
-                    <a className="action-link primary-action" href={getFileDownloadUrl(result.sourceUrl, '2k')} download="zhea-gio-tiktok-hd.mp4" data-testid="link-download-mp4-hd">
-                      <ArrowDownToLine size={15} /> Download MP4 HD
+                    <a className="action-link primary-action" href={getFileDownloadUrl(result.sourceUrl, '2k')} download="zhea-gio-tiktok-source.mp4" data-testid="link-download-mp4-source">
+                      <ArrowDownToLine size={15} /> MP4 · គុណភាពខ្ពស់បំផុតពីប្រភព
                     </a>
                   </>
                 ) : (

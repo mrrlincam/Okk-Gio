@@ -6,6 +6,7 @@ const TIKTOK_HOST = "tiktok.com";
 const MEDIA_HOSTS = [
     "tiktok.com",
     "tiktokcdn.com",
+    "tiktokcdn-us.com",
     "tiktokv.com",
     "byteoversea.com",
     "ibytedtos.com",
@@ -26,7 +27,9 @@ function isTikTokHost(hostname) {
 
 function normalizeTikTokUrl(input) {
     if (typeof input !== "string") return "";
-    const match = input.match(
+    const trimmed = input.trim();
+    const candidateInput = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+    const match = candidateInput.match(
         /https?:\/\/(?:www\.|m\.|vm\.|vt\.)?tiktok\.com\/[^\s"'<>]+/i
     );
     if (!match) return "";
